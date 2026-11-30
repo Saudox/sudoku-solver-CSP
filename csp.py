@@ -54,6 +54,7 @@ class SudokuCSP:
             for xj in self.neighbors[xi]
         ]
 
+    @staticmethod
     def is_consistent(val_i, val_j):
         return val_i != val_j
 

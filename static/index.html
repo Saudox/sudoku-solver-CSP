@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudoku CSP Studio | AC-3 &amp; MRV Backtracking</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Application Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.6" />
+            <line x1="7.33" y1="2" x2="7.33" y2="18" stroke="currentColor" stroke-width="1.3" />
+            <line x1="12.67" y1="2" x2="12.67" y2="18" stroke="currentColor" stroke-width="1.3" />
+            <line x1="2" y1="7.33" x2="18" y2="7.33" stroke="currentColor" stroke-width="1.3" />
+            <line x1="2" y1="12.67" x2="18" y2="12.67" stroke="currentColor" stroke-width="1.3" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Sudoku CSP Studio</h1>
+          <span class="brand-sub">AC-3 &amp; Backtracking (MRV)</span>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Application mode" role="tablist">
+        <button type="button" class="mode-btn is-active" data-mode="solver" role="tab" aria-selected="true">
+          AI Solver
+        </button>
+        <button type="button" class="mode-btn" data-mode="custom" role="tab" aria-selected="false">
+          Custom Input
+        </button>
+        <button type="button" class="mode-btn" data-mode="play" role="tab" aria-selected="false">
+          Interactive Play
+        </button>
+      </nav>
+
+      <div class="topbar-actions" aria-hidden="true"></div>
+    </header>
+
+    <!-- Main Two-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Board, Controls, Playback & Stats -->
+      <section class="board-column" aria-label="Sudoku board and solver controls">
+        <!-- Mode-Specific Toolbar -->
+        <div class="toolbar-area">
+          <!-- Mode 1: AI Solver Controls -->
+          <div class="mode-toolbar" id="toolbar-solver">
+            <div class="control-group">
+              <label class="sr-only" for="solver-difficulty">Puzzle source</label>
+              <select id="solver-difficulty" class="select-input" aria-label="Puzzle difficulty or sample">
+                <option value="sample">Sample (PDF)</option>
+                <option value="easy">Easy (~42 clues)</option>
+                <option value="intermediate">Intermediate (~34 clues)</option>
+                <option value="hard">Hard (~27 clues)</option>
+              </select>
+              <button type="button" id="btn-new-puzzle" class="btn btn-secondary">New puzzle</button>
+            </div>
+
+            <div class="control-group">
+              <button type="button" id="btn-animate-solve" class="btn btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6,4 20,12 6,20" />
+                </svg>
+                Animate solve
+              </button>
+              <button type="button" id="btn-instant-solve" class="btn btn-secondary">Instant solve</button>
+              <button type="button" id="btn-reset-board" class="btn btn-ghost">Reset</button>
+            </div>
+
+            <label class="toggle-chip" for="toggle-domains-solver">
+              <input type="checkbox" id="toggle-domains-solver" checked />
+              <span>Show candidate domains</span>
+            </label>
+          </div>
+
+          <!-- Mode 2: Custom Input Controls -->
+          <div class="mode-toolbar" id="toolbar-custom" hidden>
+            <div class="control-group">
+              <button type="button" id="btn-clear-custom" class="btn btn-secondary">Clear board</button>
+              <button type="button" id="btn-toggle-paste" class="btn btn-secondary" aria-expanded="false">Paste 81-char</button>
+              <button type="button" id="btn-validate-custom" class="btn btn-secondary">Validate board</button>
+            </div>
+
+            <div class="control-group">
+              <button type="button" id="btn-custom-animate" class="btn btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6,4 20,12 6,20" />
+                </svg>
+                Animate solve
+              </button>
+              <button type="button" id="btn-custom-instant" class="btn btn-secondary">Instant solve</button>
+            </div>
+
+            <label class="toggle-chip" for="toggle-domains-custom">
+              <input type="checkbox" id="toggle-domains-custom" checked />
+              <span>Show candidate domains</span>
+            </label>
+          </div>
+
+          <!-- Inline 81-char Paste Strip (Mode 2) -->
+          <div class="paste-drawer" id="paste-drawer" hidden>
+            <input
+              type="text"
+              id="paste-input"
+              class="text-input mono"
+              maxlength="120"
+              placeholder="Paste 81 digits (use 0 or . for blanks), e.g. 790013600400070300..."
+              aria-label="81-character Sudoku string"
+            />
+            <button type="button" id="btn-apply-paste" class="btn btn-primary">Load</button>
+            <button type="button" id="btn-close-paste" class="btn btn-ghost">Cancel</button>
+          </div>
+
+          <!-- Mode 3: Interactive Play Controls -->
+          <div class="mode-toolbar" id="toolbar-play" hidden>
+            <div class="control-group">
+              <label class="sr-only" for="play-difficulty">Play difficulty</label>
+              <select id="play-difficulty" class="select-input" aria-label="Play puzzle difficulty">
+                <option value="easy">Easy</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="hard">Hard</option>
+              </select>
+              <button type="button" id="btn-play-new" class="btn btn-secondary">New puzzle</button>
+            </div>
+
+            <div class="control-group">
+              <button type="button" id="btn-play-hint" class="btn btn-primary">Hint (next deduction)</button>
+              <button type="button" id="btn-play-clear" class="btn btn-ghost">Clear entries</button>
+            </div>
+
+            <label class="toggle-chip" for="toggle-check-solution">
+              <input type="checkbox" id="toggle-check-solution" checked />
+              <span>Check against solution</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Inline Status / Explanation Strip -->
+        <div class="status-banner" id="status-banner" role="status" aria-live="polite">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-text" id="status-text">Sample puzzle loaded. Click Animate solve to watch AC-3 propagation.</span>
+        </div>
+
+        <!-- 9x9 Sudoku Grid + SVG Arc Overlay -->
+        <div class="board-stage-wrap">
+          <div class="board-stage" id="board-stage">
+            <div class="sudoku-grid" id="sudoku-grid" role="grid" aria-label="9 by 9 Sudoku grid"></div>
+
+            <!-- Subgrid 3x3 bold divider overlay (exact geometric thirds) -->
+            <svg class="subgrid-lines" viewBox="0 0 900 900" aria-hidden="true">
+              <line x1="300" y1="0" x2="300" y2="900" />
+              <line x1="600" y1="0" x2="600" y2="900" />
+              <line x1="0" y1="300" x2="900" y2="300" />
+              <line x1="0" y1="600" x2="900" y2="600" />
+            </svg>
+
+            <!-- Active AC-3 Arc Overlay -->
+            <svg class="arc-overlay" id="arc-overlay" viewBox="0 0 900 900" aria-hidden="true">
+              <defs>
+                <marker id="arrow-ac3" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--arc-normal)" />
+                </marker>
+                <marker id="arrow-assigned" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--emerald)" />
+                </marker>
+                <marker id="arrow-conflict" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--rose)" />
+                </marker>
+              </defs>
+              <g id="arc-layer"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Mode 3 On-Screen Number Pad (visible only in Interactive Play) -->
+        <div class="numpad" id="play-numpad" hidden aria-label="Number pad">
+          <button type="button" class="numpad-btn" data-digit="1">1</button>
+          <button type="button" class="numpad-btn" data-digit="2">2</button>
+          <button type="button" class="numpad-btn" data-digit="3">3</button>
+          <button type="button" class="numpad-btn" data-digit="4">4</button>
+          <button type="button" class="numpad-btn" data-digit="5">5</button>
+          <button type="button" class="numpad-btn" data-digit="6">6</button>
+          <button type="button" class="numpad-btn" data-digit="7">7</button>
+          <button type="button" class="numpad-btn" data-digit="8">8</button>
+          <button type="button" class="numpad-btn" data-digit="9">9</button>
+          <button type="button" class="numpad-btn numpad-erase" data-digit="0" title="Clear cell (Backspace)">Erase</button>
+        </div>
+
+        <!-- Semantic Color Legend -->
+        <div class="legend" aria-label="Board state color legend">
+          <span class="legend-item"><i class="swatch swatch-clue"></i>Clue</span>
+          <span class="legend-item"><i class="swatch swatch-solved"></i>Solved / Entry</span>
+          <span class="legend-item"><i class="swatch swatch-source"></i>Source Xj</span>
+          <span class="legend-item"><i class="swatch swatch-target"></i>Target Xi</span>
+          <span class="legend-item"><i class="swatch swatch-assigned"></i>Assigned</span>
+          <span class="legend-item"><i class="swatch swatch-conflict"></i>Conflict / Pruned</span>
+          <span class="legend-item"><i class="swatch swatch-guess"></i>MRV Guess</span>
+        </div>
+
+        <!-- Playback Controls (Modes 1 & 2) -->
+        <div class="playback-bar" id="playback-bar">
+          <div class="playback-top">
+            <div class="playback-buttons">
+              <button type="button" id="btn-play-pause" class="btn btn-secondary btn-compact" disabled>Play</button>
+              <button type="button" id="btn-step-back" class="btn btn-ghost btn-icon" title="Step back (Left arrow)" aria-label="Step back" disabled>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="19 20 9 12 19 4 19 20" />
+                  <line x1="5" y1="19" x2="5" y2="5" />
+                </svg>
+              </button>
+              <button type="button" id="btn-step-forward" class="btn btn-ghost btn-icon" title="Step forward (Right arrow)" aria-label="Step forward" disabled>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 4 15 12 5 20 5 4" />
+                  <line x1="19" y1="5" x2="19" y2="19" />
+                </svg>
+              </button>
+              <button type="button" id="btn-skip-end" class="btn btn-ghost btn-compact" disabled>Skip to end</button>
+            </div>
+
+            <div class="speed-wrap">
+              <label for="speed-slider" class="speed-label">Speed</label>
+              <input type="range" id="speed-slider" min="5" max="400" step="5" value="80" aria-label="Animation speed in milliseconds" />
+              <span class="mono tabular-nums speed-readout" id="speed-readout">80 ms</span>
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <input type="range" id="timeline-slider" min="0" max="0" value="0" aria-label="AC-3 step timeline" disabled />
+            <span class="mono tabular-nums step-counter" id="step-counter">0 / 0</span>
+          </div>
+        </div>
+
+        <!-- Solver Stats Pills -->
+        <div class="stats-strip" aria-label="Solver performance metrics">
+          <div class="stat-pill">
+            <span class="stat-label">Time</span>
+            <span class="stat-value mono tabular-nums" id="stat-time">0.00 ms</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">AC-3 revisions</span>
+            <span class="stat-value mono tabular-nums" id="stat-revisions">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Backtracks</span>
+            <span class="stat-value mono tabular-nums" id="stat-backtracks">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Method</span>
+            <span class="stat-value" id="stat-method">Pending</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Tabbed Inspector & Report Tools -->
+      <aside class="inspector-panel" aria-label="Live AC-3 inspector and report tools">
+        <div class="tab-header" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab="log" role="tab" aria-selected="true">
+            Live AC-3 log
+            <span class="tab-count mono tabular-nums" id="log-count-badge">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="tree" role="tab" aria-selected="false">
+            Dependency tree
+          </button>
+          <button type="button" class="tab-btn" data-tab="benchmark" role="tab" aria-selected="false">
+            Benchmark
+          </button>
+        </div>
+
+        <!-- Tab 1: Live AC-3 Log -->
+        <div class="tab-pane is-active" id="tab-log" role="tabpanel">
+          <div class="pane-toolbar">
+            <div class="filter-group" role="group" aria-label="Filter log steps">
+              <button type="button" class="filter-btn is-active" data-filter="all">All</button>
+              <button type="button" class="filter-btn" data-filter="assigned">Assignments</button>
+              <button type="button" class="filter-btn" data-filter="search">Guesses / Backtracks</button>
+            </div>
+            <button type="button" id="btn-export-trace-quick" class="btn btn-ghost btn-compact">Export .txt</button>
+          </div>
+          <div class="log-list" id="log-list">
+            <div class="empty-state">
+              Run <strong>Animate solve</strong> or <strong>Instant solve</strong> to inspect every AC-3 arc revision, MRV guess, and backtrack in chronological order.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: AC-3 Dependency Tree -->
+        <div class="tab-pane" id="tab-tree" role="tabpanel" hidden>
+          <div class="pane-toolbar tree-toolbar">
+            <div class="control-group">
+              <label class="inline-label" for="tree-cell-select">Root cell</label>
+              <select id="tree-cell-select" class="select-input select-compact mono"></select>
+              <label class="toggle-chip compact-check" for="tree-follow-step">
+                <input type="checkbox" id="tree-follow-step" checked />
+                <span>Follow step</span>
+              </label>
+            </div>
+            <div class="control-group">
+              <button type="button" id="btn-export-txt" class="btn btn-ghost btn-compact">Trace .txt</button>
+              <button type="button" id="btn-export-svg" class="btn btn-ghost btn-compact">Tree .svg</button>
+              <button type="button" id="btn-export-png" class="btn btn-secondary btn-compact">Tree .png</button>
+            </div>
+          </div>
+          <div class="tree-meta" id="tree-meta">
+            Select a cell or run a solve trace to view downstream AC-3 propagation via requeued arcs.
+          </div>
+          <div class="tree-canvas-wrap" id="tree-canvas-wrap">
+            <div class="empty-state">
+              No trace loaded yet. Solve a board to visualize how domain reductions cascade across neighboring cells.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Benchmark (Report Data) -->
+        <div class="tab-pane" id="tab-benchmark" role="tabpanel" hidden>
+          <div class="pane-toolbar">
+            <div class="control-group">
+              <label class="inline-label" for="bench-runs">Runs / level</label>
+              <select id="bench-runs" class="select-input select-compact">
+                <option value="1">1</option>
+                <option value="3" selected>3</option>
+                <option value="5">5</option>
+              </select>
+              <button type="button" id="btn-run-benchmark" class="btn btn-primary btn-compact">Run benchmark</button>
+            </div>
+            <button type="button" id="btn-copy-markdown" class="btn btn-secondary btn-compact" disabled>Copy Markdown table</button>
+          </div>
+
+          <div class="benchmark-body" id="benchmark-body">
+            <div class="empty-state">
+              Click <strong>Run benchmark</strong> to generate and solve fresh Easy, Intermediate, and Hard puzzles on the Python backend and collect timing and backtrack metrics for your report.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
