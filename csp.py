@@ -59,10 +59,9 @@ class SudokuCSP:
         return val_i != val_j
 
     def is_valid_state(self, domains=None):
-        """
-        Verify that no domain is empty and no two assigned (singleton) neighbors
-        hold the same value. Useful for validating user input in Mode 2.
-        """
+        # Verify that no domain is empty and no two assigned neighbors
+        # hold the same value. used to validate user input in Mode 2.
+        
         dom = self.domains if domains is None else domains
 
         for var in self.variables:
@@ -96,42 +95,3 @@ class SudokuCSP:
             if len(dom[(r, c)]) == 1:
                 board[r][c] = next(iter(dom[(r, c)]))
         return board
-
-    def format_board(self, domains=None):
-        # Return a formatted string representation of the board for console debugging.
-        board = self.to_board(domains)
-        lines = []
-        for r in range(9):
-            if r % 3 == 0 and r != 0:
-                lines.append("-" * 21)
-            row_parts = []
-            for c in range(9):
-                if c % 3 == 0 and c != 0:
-                    row_parts.append("|")
-                val = board[r][c]
-                row_parts.append(str(val) if val != 0 else ".")
-            lines.append(" ".join(row_parts))
-        return "\n".join(lines)
-
-
-if __name__ == "__main__":
-    sample_board = [
-        [7, 9, 0, 0, 1, 3, 6, 0, 0],
-        [4, 0, 0, 0, 7, 0, 3, 0, 0],
-        [1, 0, 0, 2, 4, 0, 9, 7, 5],
-        [5, 0, 0, 6, 0, 0, 2, 0, 7],
-        [0, 7, 0, 0, 0, 1, 8, 0, 0],
-        [8, 0, 6, 9, 2, 0, 5, 0, 0],
-        [6, 0, 1, 0, 0, 2, 0, 5, 3],
-        [3, 0, 0, 0, 0, 0, 4, 0, 9],
-        [0, 2, 4, 0, 3, 5, 0, 0, 0],
-    ]
-
-    csp = SudokuCSP(sample_board)
-    assert len(csp.variables) == 81
-    assert len(csp.neighbors[(0, 0)]) == 20
-    assert len(csp.arcs) == 1620
-    assert csp.is_valid_state()
-
-    print("CSP initialized successfully:")
-    print(csp.format_board())

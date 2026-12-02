@@ -1,9 +1,3 @@
-"""
-solver.py
-Combines AC-3 constraint propagation with Backtracking Search (using MRV)
-to solve, validate, and randomly generate 9x9 Sudoku puzzles.
-"""
-
 import random
 import time
 from csp import SudokuCSP
@@ -26,10 +20,8 @@ def select_unassigned_variable_mrv(csp, domains):
 
 
 def _backtrack(csp, domains, stats, steps, record_trace):
-    """
-    Recursive Backtracking Search with AC-3 inference (Maintaining Arc Consistency).
-    Follows Lecture 7 (Slide 34): assign a value, propagate via AC-3, backtrack on failure.
-    """
+    #Recursive Backtracking Search with AC-3 inference (Maintaining Arc Consistency).
+
     var = select_unassigned_variable_mrv(csp, domains)
     if var is None:
         return domains if csp.is_solved(domains) else None
@@ -79,18 +71,8 @@ def _backtrack(csp, domains, stats, steps, record_trace):
 
 
 def solve_sudoku(board, record_trace=False):
-    """
-    Solve a 9x9 Sudoku board using AC-3 followed by Backtracking + MRV + AC-3.
+    # solve a 9x9 Sudoku board using AC-3 followed by Backtracking + MRV + AC-3.
 
-    Returns a dictionary containing:
-        - solved (bool)
-        - solution (9x9 list[list[int]] or None)
-        - solved_by_ac3_only (bool)
-        - elapsed_ms (float)
-        - backtracks (int)
-        - ac3_revisions (int)
-        - steps (list[dict]): chronological AC-3 / guess / backtrack events
-    """
     start_time = time.perf_counter()
     steps = []
     stats = {"backtracks": 0, "ac3_revisions": 0}
@@ -228,10 +210,9 @@ def get_move_conflicts(board, row, col, value):
 # ---------------------------------------------------------------------------
 
 def _forward_check_assign(csp, domains, var, val):
-    """
-    Lightweight Forward Checking helper used internally for fast puzzle generation
-    and uniqueness verification. Returns updated domains or None on dead end.
-    """
+    
+    # Forward Checking helper for puzzle generation
+    # and uniqueness verification. Returns updated domains or None on dead end
     next_domains = csp.copy_domains(domains)
     next_domains[var] = {val}
     for neighbor in csp.neighbors[var]:
@@ -243,9 +224,9 @@ def _forward_check_assign(csp, domains, var, val):
 
 
 def _fill_random_board(csp, domains):
-    """
-    Generate a complete, valid 9x9 Sudoku solution via randomized backtracking + FC.
-    """
+    
+    # Generate a complete, valid 9x9 Sudoku solution via randomized backtracking + FC
+    
     var = select_unassigned_variable_mrv(csp, domains)
     if var is None:
         return domains if csp.is_solved(domains) else None
@@ -340,45 +321,3 @@ def generate_puzzle(difficulty="easy", ensure_unique=True):
             clues_remaining -= 1
 
     return puzzle_board, solution_board
-
-
-# ---------------------------------------------------------------------------
-# 4. Self-test & Quick Difficulty Benchmark (for your report)
-# ---------------------------------------------------------------------------
-
-if __name__ == "__main__":
-    # Test 1: Sample board from Assignment 2 - Part B (Page 1)
-    sample_board = [
-        [7, 9, 0, 0, 1, 3, 6, 0, 0],
-        [4, 0, 0, 0, 7, 0, 3, 0, 0],
-        [1, 0, 0, 2, 4, 0, 9, 7, 5],
-        [5, 0, 0, 6, 0, 0, 2, 0, 7],
-        [0, 7, 0, 0, 0, 1, 8, 0, 0],
-        [8, 0, 6, 9, 2, 0, 5, 0, 0],
-        [6, 0, 1, 0, 0, 2, 0, 5, 3],
-        [3, 0, 0, 0, 0, 0, 4, 0, 9],
-        [0, 2, 4, 0, 3, 5, 0, 0, 0],
-    ]
-
-    res = solve_sudoku(sample_board, record_trace=True)
-    print(
-        f"Sample board solved={res['solved']} | "
-        f"AC-3 only={res['solved_by_ac3_only']} | "
-        f"time={res['elapsed_ms']:.2f} ms | "
-        f"revisions={res['ac3_revisions']} | "
-        f"backtracks={res['backtracks']}"
-    )
-    print(SudokuCSP(res["solution"]).format_board())
-
-    # Test 2: Generate & benchmark Easy, Intermediate, Hard puzzles
-    print("\nRandom puzzle benchmark:")
-    for level in ("easy", "intermediate", "hard"):
-        puzzle, _ = generate_puzzle(level)
-        bench = solve_sudoku(puzzle, record_trace=True)
-        clues = sum(1 for r in range(9) for c in range(9) if puzzle[r][c] != 0)
-        print(
-            f"  {level.capitalize():12s} ({clues} clues) -> "
-            f"solved={bench['solved']}, AC-3 only={bench['solved_by_ac3_only']}, "
-            f"time={bench['elapsed_ms']:.2f} ms, "
-            f"revisions={bench['ac3_revisions']}, backtracks={bench['backtracks']}"
-        )
