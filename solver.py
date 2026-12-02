@@ -4,9 +4,8 @@ from csp import SudokuCSP
 from ac3 import ac3
 
 
-# ---------------------------------------------------------------------------
 # 1. Core CSP Solver: AC-3 Preprocessing + Backtracking with MRV & AC-3 (MAC)
-# ---------------------------------------------------------------------------
+
 
 def select_unassigned_variable_mrv(csp, domains):
     """
@@ -147,9 +146,8 @@ def solve_sudoku(board, record_trace=False):
     }
 
 
-# ---------------------------------------------------------------------------
 # 2. Validation & Interactive Move Helpers (Mode 2 & Bonus Mode)
-# ---------------------------------------------------------------------------
+
 
 def validate_board(board):
     """
@@ -205,9 +203,7 @@ def get_move_conflicts(board, row, col, value):
     return conflicts
 
 
-# ---------------------------------------------------------------------------
 # 3. Random Solvable Puzzle Generator (Easy / Intermediate / Hard)
-# ---------------------------------------------------------------------------
 
 def _forward_check_assign(csp, domains, var, val):
     
@@ -321,3 +317,39 @@ def generate_puzzle(difficulty="easy", ensure_unique=True):
             clues_remaining -= 1
 
     return puzzle_board, solution_board
+
+def print_board(board):
+    for r in range(9):
+        if r % 3 == 0 and r != 0:
+            print("-" * 21)
+        row_parts = []
+        for c in range(9):
+            if c % 3 == 0 and c != 0:
+                row_parts.append("|")
+            val = board[r][c]
+            row_parts.append(str(val) if val != 0 else ".")
+        print(" ".join(row_parts))
+
+
+if __name__ == "__main__":
+    puzzle_str = "put here"
+    board = [
+        [int(puzzle_str[r * 9 + c]) for c in range(9)]
+        for r in range(9)
+    ]
+
+    print("Initial Board:")
+    print_board(board)
+
+    result = solve_sudoku(board, record_trace=False)
+
+    print(
+        f"\nSolved: {result['solved']} | "
+        f"AC-3 Only: {result['solved_by_ac3_only']} | "
+        f"Time: {result['elapsed_ms']:.2f} ms | "
+        f"Backtracks: {result['backtracks']}"
+    )
+
+    if result["solved"]:
+        print("\nFinal Solution:")
+        print_board(result["solution"])
