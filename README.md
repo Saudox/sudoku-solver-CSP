@@ -4,7 +4,9 @@ How far can you get without guessing? The solver first uses AC-3 to rule out val
 
 ![Solved grid and the last few deductions in the AC-3 log](docs/inspector.png)
 
-## Try it
+[Solve a puzzle in your browser](https://saudox.github.io/sudoku-solver-CSP/). The first load downloads Python via [Pyodide](https://github.com/pyodide/pyodide/tree/0.27.7). A web worker runs the same solver as the local server.
+
+## Run locally
 
 ```sh
 python server.py

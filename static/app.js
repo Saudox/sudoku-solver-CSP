@@ -159,6 +159,7 @@
   }
 
   async function apiGet(url) {
+    if (window.sudokuRequest) return window.sudokuRequest(url, {});
     const res = await fetch(url);
     const data = await res.json();
     if (!res.ok) {
@@ -168,6 +169,7 @@
   }
 
   async function apiPost(url, body) {
+    if (window.sudokuRequest) return window.sudokuRequest(url, body);
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
