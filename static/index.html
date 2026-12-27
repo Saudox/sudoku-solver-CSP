@@ -52,7 +52,7 @@
             <div class="control-group">
               <label class="sr-only" for="solver-difficulty">Puzzle source</label>
               <select id="solver-difficulty" class="select-input" aria-label="Puzzle difficulty or sample">
-                <option value="sample">Sample (PDF)</option>
+                <option value="sample">Sample puzzle</option>
                 <option value="easy">Easy (~42 clues)</option>
                 <option value="intermediate">Intermediate (~34 clues)</option>
                 <option value="hard">Hard (~27 clues)</option>
@@ -255,8 +255,8 @@
         </div>
       </section>
 
-      <!-- Right Column: Tabbed Inspector & Report Tools -->
-      <aside class="inspector-panel" aria-label="Live AC-3 inspector and report tools">
+      <!-- Right Column: Inspector and benchmarks -->
+      <aside class="inspector-panel" aria-label="AC-3 inspector and benchmarks">
         <div class="tab-header" role="tablist">
           <button type="button" class="tab-btn is-active" data-tab="log" role="tab" aria-selected="true">
             Live AC-3 log
@@ -314,7 +314,7 @@
           </div>
         </div>
 
-        <!-- Tab 3: Benchmark (Report Data) -->
+        <!-- Tab 3: Benchmark -->
         <div class="tab-pane" id="tab-benchmark" role="tabpanel" hidden>
           <div class="pane-toolbar">
             <div class="control-group">
@@ -331,7 +331,7 @@
 
           <div class="benchmark-body" id="benchmark-body">
             <div class="empty-state">
-              Click <strong>Run benchmark</strong> to generate and solve fresh Easy, Intermediate, and Hard puzzles on the Python backend and collect timing and backtrack metrics for your report.
+              Run the same solver on new easy, intermediate and hard puzzles. Compare the solve times and backtrack counts.
             </div>
           </div>
         </div>

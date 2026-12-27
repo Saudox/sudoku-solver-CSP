@@ -28,7 +28,7 @@ def ac3(csp, domains=None, initial_arcs=None, record_trace=False):
         domains: Optional domains dict to modify in place (defaults to csp.domains).
         initial_arcs: Optional iterable of starting arcs (defaults to all 1,620 arcs).
                       During backtracking, pass only [(neighbor, var) ...] for speed.
-        record_trace: If True, record every domain revision step for GUI/report output.
+        record_trace: If True, record every domain revision step for the inspector.
 
     Returns:
         (consistent: bool, trace: list[dict])

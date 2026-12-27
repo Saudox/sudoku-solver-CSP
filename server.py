@@ -28,7 +28,7 @@ HOST = "127.0.0.1"
 PORT = int(os.environ.get("PORT", "8000"))
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
-# Default sample board from Assignment 2 - Part B (Page 1)
+# Starting puzzle for the web interface
 SAMPLE_BOARD = [
     [7, 9, 0, 0, 1, 3, 6, 0, 0],
     [4, 0, 0, 0, 7, 0, 3, 0, 0],

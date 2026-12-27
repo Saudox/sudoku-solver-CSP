@@ -146,7 +146,7 @@ def solve_sudoku(board, record_trace=False):
     }
 
 
-# 2. Validation & Interactive Move Helpers (Mode 2 & Bonus Mode)
+# Validation and interactive moves
 
 
 def validate_board(board):
@@ -175,7 +175,6 @@ def validate_board(board):
 
 def get_move_conflicts(board, row, col, value):
     """
-    Helper for Bonus Interactive Mode:
     Return a list of (r, c) coordinates that conflict with placing `value` at (row, col).
     Returns an empty list if the move obeys all Sudoku constraints.
     """
